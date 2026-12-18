@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi transportasi SUMP Balikpapan</title>
+<meta name="claude:search" content="Diorama 3D Kota Balikpapan yang disimulasikan langsung 2026–2045: balok kota miring dengan lapisan tanah dan laut, kendaraan bergerak di sepanjang jaringan jalan, bus di koridor trunk–feeder, dan truk ke simpul logistik. Pengguna memilih skenario BAU, Compact Development, atau Transit-Led, menggeser tuas kebijakan, memutar sudut pandang, dan melihat emisi CO2, pangsa moda, dan target KPI berubah. Mirip simulator kota atau model sistem dinamik dengan kendali waktu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0c10;--ink:#eef2f0;--mute:#a9b4b2;--glass:rgba(22,26,32,.78);--line:rgba(255,255,255,.14);--pt:#4fe0d0;--mtr:#ff9a76;--mbl:#ffd79a;--walk:#c4ef7d;--trk:#b7a5ff;--cta:#f2793b;--sel:#f3ead8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 40%,#1a1f27 0%,#0a0c10 70%);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.logos{background:#fff;padding:6px max(2vw,12px);flex:none}
+.logos .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between}
+.logos img{height:32px;width:auto;max-width:100%}
+.logos img.k{height:22px}
+#app{position:relative;flex:1;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv.drag{cursor:grabbing}
+.hd{position:absolute;left:14px;top:10px;max-width:min(420px,46%);pointer-events:none}
+.hd h1{font:500 clamp(24px,3vw,34px)/1.05 "Newsreader",Georgia,serif;margin:0 0 6px}
+.hd p{margin:0;color:#cfd6d4;font-size:14px}
+.hd nav{margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;pointer-events:auto}
+.hd nav button{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;padding:6px 0;min-height:32px;cursor:pointer}
+.tr{position:absolute;right:12px;top:8px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.yr{font:400 clamp(40px,5vw,58px)/1 "Newsreader",Georgia,serif}
+.yu{color:var(--mute);margin-top:-4px}
+.pill{display:flex;align-items:center;gap:2px;background:var(--glass);border:1px solid var(--line);border-radius:30px;padding:4px;pointer-events:auto;backdrop-filter:blur(6px)}
+.pill button{background:none;border:0;color:var(--ink);font:600 15px "Plus Jakarta Sans",sans-serif;min-width:44px;min-height:40px;border-radius:22px;cursor:pointer;padding:0 10px}
+.pill button:hover{background:rgba(255,255,255,.08)}
+.pill .pp{background:var(--sel);color:#1b1a17;min-width:52px}
+.pill .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.rate{font-size:13px;color:#cfd6d4}
+.st{font-size:13.5px;line-height:1.55;color:#d6dcda;text-shadow:0 1px 4px #000}
+.st b{color:#fff}
+.bt{position:absolute;left:0;right:0;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 8px}
+.row{display:flex;gap:2px;background:var(--glass);border:1px solid var(--line);border-radius:28px;padding:4px;pointer-events:auto;max-width:100%;overflow-x:auto;scrollbar-width:none;backdrop-filter:blur(6px)}
+.row::-webkit-scrollbar{display:none}
+.row button{flex:none;background:none;border:0;color:#dfe5e3;font:500 14px "Plus Jakarta Sans",sans-serif;min-height:38px;padding:0 13px;border-radius:20px;cursor:pointer;white-space:nowrap}
+.row button:hover{background:rgba(255,255,255,.08)}
+.row button[aria-pressed=true]{background:var(--sel);color:#1b1a17;font-weight:700}
+.r2{display:flex;gap:8px;align-items:center;pointer-events:none;max-width:100%;flex-wrap:wrap;justify-content:center}
+.cta{pointer-events:auto;background:var(--cta);color:#20130b;border:0;border-radius:24px;min-height:46px;padding:0 18px;font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.cta:hover{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pt);outline-offset:2px}
+.pop{pointer-events:auto;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px 16px;width:min(520px,94vw);display:none;backdrop-filter:blur(6px)}
+.pop.on{display:block}
+.pop label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px}
+.pop output{font-weight:400;color:var(--mute);text-align:right}
+.pop p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+input[type=range]{accent-color:var(--sel);width:100%;height:40px}
+.leg{position:absolute;left:14px;bottom:120px;font-size:13px;color:#d6dcda;display:grid;gap:3px;pointer-events:none;text-shadow:0 1px 4px #000}
+.leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c);vertical-align:0}
+.leg span.h::before{background:none;border:2px solid var(--c);width:6px;height:6px;border-radius:2px}
+.leg span.q::before{border-radius:2px}
+.tip{position:absolute;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;display:none;pointer-events:none;width:240px;backdrop-filter:blur(6px)}
+.tip.on{display:block}
+.dr{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);background:#11151b;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s;overflow-y:auto;padding:16px 18px 120px;z-index:5}
+.dr.on{transform:none}
+.dr h2{font:500 26px/1.1 "Newsreader",Georgia,serif;margin:18px 0 10px}
+.dr h2:first-of-type{margin-top:4px}
+.dr h3{font-size:15px;margin:12px 0 6px}
+.dr .x{position:sticky;top:0;float:right;background:#222831;border:1px solid var(--line);color:var(--ink);border-radius:22px;min-width:44px;min-height:44px;font-size:18px;cursor:pointer;z-index:2}
+.dr p{color:#cbd3d1}
+.note{font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:8px}
+.bar{display:flex;height:28px;border-radius:7px;overflow:hidden;font-size:13px;font-weight:700;color:#11181a}
+.bar i{font-style:normal;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.bl{font-size:13px;color:var(--mute);margin-bottom:2px}
+.k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;border-top:1px solid var(--line);padding:8px 0}
+.k .v{font-size:21px;font-weight:700}
+.k .d{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.chip{font-size:13px;padding:2px 8px;border-radius:20px;border:1px solid #3a4550}
+.chip.ok{background:#1f5f4f;border-color:#3e9a80}.chip.mid{background:#5d4a1c;border-color:#a8873a}.chip.no{background:#5c2030;border-color:#b44a62}
+svg text{font:12px "Plus Jakarta Sans",sans-serif;fill:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+td.r,th.r{text-align:right}
+.hist{display:flex;align-items:flex-end;gap:2px;height:100px;margin-top:8px;border-bottom:1px solid var(--line)}
+.hist i{flex:1;background:#4a5a66;border-radius:2px 2px 0 0}.hist i.ok{background:var(--pt)}
+.btn{background:#222831;border:1px solid var(--line);color:var(--ink);border-radius:22px;min-height:44px;padding:0 16px;font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;display:none;z-index:6}
+.toast.on{display:block}
+textarea{width:100%;height:120px;background:#0b0e12;color:var(--ink);border:1px solid var(--line);border-radius:10px;font:13px/1.4 "Plus Jakarta Sans",sans-serif;padding:8px}
+@media(max-width:720px){.hd{max-width:56%}.hd p{display:none}.st{font-size:12.5px}.leg{bottom:130px;font-size:12px}.yr{font-size:38px}.pill button{min-width:38px;padding:0 6px}}
+@media(max-width:460px){.st{display:none}.hd{max-width:100%;right:12px}.tr{top:70px}.leg{display:none}}
+@media(prefers-reduced-motion:reduce){.dr{transition:none}}
+</style>
+</head>
+<body>
+__LOGOS__
+<div id="app">
+<canvas id="cv" aria-label="Diorama 3D Kota Balikpapan dengan kendaraan bergerak di jaringan jalan. Seret untuk memutar, gulir untuk memperbesar, klik kecamatan untuk rinciannya."></canvas>
+<div class="hd">
+ <h1>Simulasi Transportasi SUMP Balikpapan</h1>
+ <p>Kota 2026–2045 pada jaringan jalan 322 km, disimulasikan langsung. Seret untuk memutar, klik kecamatan untuk rinciannya.</p>
+ <nav><button id="l-copy">Salin ringkasan</button><button id="l-about">Tentang</button><button id="l-help">Cara pakai</button></nav>
+</div>
+<div class="tr">
+ <div class="yr" id="yr">2026</div><div class="yu">tahun</div>
+ <div class="pill" role="group" aria-label="Kendali waktu">
+  <button id="t-reset" title="Kembali ke 2026">⟲ Reset</button><span class="sep"></span>
+  <button id="t-slow" aria-label="Lebih lambat" title="Lebih lambat">◀◀</button>
+  <button id="t-rate" aria-label="Kecepatan normal" title="Kembali ke 1×">1×</button>
+  <button id="t-fast" aria-label="Lebih cepat" title="Lebih cepat">▶▶</button><span class="sep"></span>
+  <button id="t-play" class="pp" aria-label="Jeda">❚❚</button>
+  <button id="t-step" aria-label="Maju satu tahun" title="Maju satu tahun">▶|</button>
+ </div>
+ <div class="rate" id="rate">1 tahun per 3 detik</div>
+ <div class="st" id="st"></div>
+</div>
+<div class="leg" id="leg"></div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+<div class="bt">
+ <div class="pop" id="pop"><label for="pv"><span id="pn"></span><output id="po"></output></label><input type="range" id="pv" min="0" max="150" step="5"><p id="pd"></p></div>
+ <div class="row" id="r1" role="toolbar"></div>
+ <div class="r2"><div class="row" id="r2" role="tablist"></div><button class="cta" id="cta">▶ Tonton SK-2 menuju 2045</button></div>
+</div>
+
+<aside class="dr" id="dr" aria-label="Panel data">
+ <button class="x" id="dr-x" aria-label="Tutup panel">✕</button>
+ <section id="d-emisi"><h2>Emisi transportasi jalan</h2><svg id="ch" width="100%" height="250" role="img" aria-label="Grafik emisi CO2"></svg><p class="note">Garis putih: pengaturan sekarang. Putus abu-abu: BAU. Titik: angka laporan SK-1 (kuning) dan SK-2 (toska), Tabel 5.39 dan 5.40. Garis tipis bernama: jejak yang disimpan.</p><button class="btn" id="pin">Simpan jejak</button></section>
+ <section id="d-moda"><h2>Pangsa moda</h2><div class="bars" id="bars"></div><p class="note" id="bars-n"></p><h3>Logistik</h3><div class="bars" id="logi"></div></section>
+ <section id="d-kpi"><h2>Target KPI</h2><div id="kpi"></div></section>
+ <section id="d-mc"><h2>Uji ketidakpastian</h2><p>2.000 masa depan acak di sekitar pengaturan sekarang. Tiap tuas hanya terlaksana sebagian, dan pertumbuhan kendaraan-km berkisar 3,0–4,2%.</p><button class="btn" id="mc">Jalankan 2.000 kali</button><div id="mc-o"></div></section>
+ <section id="d-kec"><h2>Kecamatan</h2><table id="kec"></table><p class="note">Porsi tahun dasar tetap. Angka per kecamatan untuk tahun proyeksi adalah proksi sampai keluaran VISUM per zona tersedia.</p></section>
+ <section id="d-cara"><h2>Cara kerja</h2>
+ <p><b>Apa yang dihitung.</b> Setiap saat, model menghitung tahun berjalan dari parameter skenario. Emisi BAU tumbuh dari 395 ribu t CO₂ (2026) mengikuti kendaraan-km, 3,5% per tahun. Emisi dibagi tiga bagian: kendaraan pribadi 81,7%, angkutan barang 16,2%, lainnya 2,1%. Kota kompak dan TOD menghapus sebagian kendaraan-km pribadi. Dari sisanya, sebagian beralih ke angkutan umum, dan 20% dari bagian yang beralih kembali sebagai emisi bus. Logistik rendah emisi menurunkan intensitas angkutan barang. Kendaraan-km, pangsa moda, dan V/C jaringan dihitung dari porsi yang sama. Pada 100%, tiap tuas mengikuti lintasan 2030/2035/2045 laporan, diinterpolasi lurus dari 2026. Model ini mereproduksi Tabel 5.39 dan 5.40 dengan selisih ≤ 0,6 ribu t.</p>
+ <p><b>Pergerakan di jaringan jalan.</b> Jalan adalah graf 238 simpul dan 272 ruas (322 km), ditelusuri dari peta jalan DASHBOARD. Tiap perjalanan berangkat dari simpul di sekitar titik kelurahan atau titik pencacahan lalu lintas, dipilih menurut penduduk kecamatan. Kendaraan menempuh jalur terpendek di graf menuju tujuannya, dan pejalan kaki menyusuri ruas di dekatnya. Bus menempuh koridor Bacitra atau trunk–feeder yang dipetakan ke graf, dan truk berjalan dari gerbang kota ke inti kota atau ke simpul logistik. Warna ruas mengikuti jumlah kendaraan yang sedang berada di ruas itu, diskalakan dengan V/C tahun berjalan.</p>
+ <p><b>Apa yang disederhanakan.</b> Sepeda motor listrik, mobil listrik, dan armada rendah emisi tidak dihitung dari stok kendaraan. Penurunannya diambil sebagai porsi emisi BAU sesuai Tabel 5.39, lalu dikalikan tuasnya. Kapasitas jalan dianggap tetap. Kecepatan jam puncak adalah proksi: V/C dikali 1,7 untuk ruas puncak, lalu fungsi BPR dengan kecepatan bebas 40 km/jam. Ini bukan pembebanan per ruas VISUM, dan jalur terpendek tidak memperhitungkan kemacetan. Kecepatan bus naik menuju 30 km/jam seiring prioritas trunk (target KPI 6), dan ini bukan hasil hitung. Akses 500 m, jangkauan pusat kota 60 menit, dan faskes 30 menit dibaca dari Tabel 5.32, 5.35, dan 5.38, lalu diinterpolasi. Aturan pangsa moda Tabel 5.34 memberi 14,8% angkutan umum untuk SK-2 2045, satu poin di bawah angka tabel (15,8%). Laporan tidak merinci asal selisih itu. Ketebalan balok, lapisan tanah di sisinya, dan warna laut hanya hiasan, bukan data geologi. Letak simpul logistik memakai titik pusat kelurahan Kariangau dan Karang Joang.</p>
+ <p><b>Metode dan sumber.</b> Kerangka ASIF dengan faktor emisi IPCC 2006. Model VISUM tahun dasar 2026 terkalibrasi (Tabel 5.28). Fungsi BPR (1964). Dokumen SUMP Kota Balikpapan revisi 16 Desember 2026: Tabel 5.29, 5.32, 5.33, 5.34, 5.35, 5.38, 5.39, 5.40, 5.42, dan 4.37. Uji ketidakpastian memakai sebaran segitiga milik simulasi ini: tuas kota 50–110% (puncak 100%), tuas nasional/pasar 30–120% (puncak 90%), pertumbuhan 3,0–4,2%. Ini bukan Monte Carlo laporan, yang memberi peluang 80% dengan mitigasi risiko dan 9% tanpa mitigasi.</p>
+ <p><b>Waktu.</b> Pada 1×, satu tahun berlalu dalam 3 detik. ◀◀ dan ▶▶ mengubah laju dari ¼× sampai 8×, dan ▶| maju satu tahun lalu berhenti. Keadaan tiap tahun hanya bergantung pada tahun dan pengaturan, sehingga Reset kembali tepat ke 2026. Saat waktu dijeda, lalu lintas tetap bergerak pada keadaan tahun itu.</p>
+ <p class="note">Satu berkas, tanpa pustaka luar. Ditulis oleh Claude.</p>
+ </section>
+ <section id="d-copy"><h2>Ringkasan pengaturan</h2><textarea id="sum" readonly aria-label="Ringkasan pengaturan"></textarea><button class="btn" id="copy2">Salin</button></section>
+</aside>
+</div>
+
+<script>
+{
+const GEO=__GEO__;
+const RD=__ROADS__;
+const KEC=[{n:'Balikpapan Utara',pop:195158,vkm:1411,co2:138.9},{n:'Balikpapan Selatan',pop:163660,vkm:870,co2:85.6},{n:'Balikpapan Timur',pop:106968,vkm:863,co2:83.2},{n:'Balikpapan Barat',pop:99404,vkm:749,co2:76.1},{n:'Balikpapan Kota',pop:85946,vkm:403,co2:39.6},{n:'Balikpapan Tengah',pop:106282,vkm:361,co2:34.3}];
+const $=i=>document.getElementById(i);
+const nf=(v,d=1)=>v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+// ---------- model tahunan (Tabel 5.29, 5.33, 5.34, 5.39) ----------
+const KN=[2026,2030,2035,2045];
+const knot=(a,y)=>{const v=[0,...a];if(y<=2026)return 0;if(y>=2045)return v[3];let i=0;while(y>KN[i+1])i++;const t=(y-KN[i])/(KN[i+1]-KN[i]);return v[i]+(v[i+1]-v[i])*t};
+const knot0=(v,y)=>{if(y<=2026)return v[0];if(y>=2045)return v[3];let i=0;while(y>KN[i+1])i++;const t=(y-KN[i])/(KN[i+1]-KN[i]);return v[i]+(v[i+1]-v[i])*t};
+const LV=[
+ {id:'avoid',n:'Kota kompak dan TOD',s:'Kota kompak',g:'kota',d:'Kendaraan-km pribadi dihindari: 2% / 5% / 10% pada 2030 / 2035 / 2045 (100%).',tr:{0:[0,0,0],1:[.02,.05,.10],2:[.02,.05,.10]},u:v=>'−'+nf(v*100,0)+'% kend-km pribadi'},
+ {id:'shift',n:'Beralih ke angkutan umum trunk–feeder',s:'Beralih ke bus',g:'kota',d:'Kendaraan-km pribadi beralih 3% / 8% / 15%; 20% kembali sebagai emisi bus.',tr:{0:[0,0,0],1:[0,0,0],2:[.03,.08,.15]},u:v=>nf(v*100,0)+'% beralih'},
+ {id:'logi',n:'Logistik rendah emisi',s:'Logistik',g:'kota',d:'Intensitas emisi angkutan barang −10% / −20% / −35% (SK-1: −5% / −10% / −15%).',tr:{0:[0,0,0],1:[.05,.10,.15],2:[.10,.20,.35]},u:v=>'−'+nf(v*100,0)+'% intensitas'},
+ {id:'bus',n:'Armada angkutan umum rendah emisi',s:'Bus rendah emisi',g:'kota',d:'Porsi armada 20% / 50% / 85% pada 100%.',tr:{0:[0,0,0],1:[0,0,0],2:[.5/453,1.5/538,3.6/759]},u:(v,k)=>nf(Math.min(100,85*k),0)+'% armada'},
+ {id:'emotor',n:'Sepeda motor listrik (nasional/pasar)',s:'Motor listrik',g:'nas',d:'Registrasi baru 10% / 30% / 60%; penggantian stok 8% per tahun.',tr:{2:[1.2/453,10.2/538,56.9/759]},u:(v,k)=>nf(Math.min(100,60*k),0)+'% registrasi baru'},
+ {id:'ev',n:'Mobil listrik dan efisiensi (nasional/pasar)',s:'Mobil listrik',g:'nas',d:'Porsi stok 2% / 7% / 25% pada 100%.',tr:{2:[1.5/453,5.9/538,26.1/759]},u:(v,k)=>nf(Math.min(100,25*k),0)+'% stok'}
+];
+const S={sc:2,nat:true,g:.035,k:{},tr:{},y:2026,play:true,rate:1};
+function preset(s){S.sc=s;for(const l of LV){if(l.g==='nas'){S.tr[l.id]=l.tr[2];S.k[l.id]=(s>0||S.nat)?1:0}else{S.tr[l.id]=l.tr[s];S.k[l.id]=l.tr[s].some(x=>x>0)?1:0}}}
+preset(2);
+const lev=(id,y,k)=>knot(S.tr[id],y)*(k??S.k[id]);
+const bpr=x=>40/(1+.15*Math.pow(x*1.7,4)),VP0=bpr(.55);
+function model(y,o={}){
+ const g=o.g??S.g,K=o.k||S.k,t=y-2026,bau=395*Math.pow(1+g,t),P=.817*bau,F=.162*bau;
+ const a=lev('avoid',y,K.avoid),s=lev('shift',y,K.shift),l=lev('logi',y,K.logi);
+ const r={avoid:P*a,shift:.8*P*(1-a)*s,logi:F*l,bus:bau*lev('bus',y,K.bus),emotor:bau*lev('emotor',y,K.emotor),ev:bau*lev('ev',y,K.ev)};
+ const red=Object.values(r).reduce((x,z)=>x+z,0),em=bau-red;
+ const priv=70.8*(1-a)*(1-s),walk=24+70.8*a,pt=5.2+70.8*(1-a)*s;
+ const vkm=10.8*Math.pow(1+g,t)*(.936*(1-a)*(1-s)+.064),vc=.55*vkm/10.8,vp=bpr(vc);
+ const ks=S.tr.shift[2]>0?Math.min(1,K.shift||0):0,prio=ks*Math.min(1,knot([.5,.8,1],y));
+ return {y,bau,em,red,pct:red/bau*100,r,priv,mtr:priv*65.8/70.8,mbl:priv*5/70.8,walk,pt,vkm,vc,vp,vbus:(1-prio)*22.5*vp/VP0+prio*30,a,s,l,fleet:fleet(y,K)};
+}
+function fleet(y,K){K=K||S.k;if(!(S.tr.shift[2]>0))return 24;return Math.round(24+Math.min(1.5,K.shift||0)*(knot0([24,30,50,70],y)-24))}
+function acc(y){const f=S.tr.shift[2]>0?Math.min(1,S.k.shift||0):0,i=(b,c30,c45)=>b+f*(y<=2030?(c30-b)*Math.max(0,y-2026)/4:(c30-b)+(c45-c30)*(y-2030)/15);
+ return {r500:i(23.5,43.4,55.5),c60:i(34.9,53.7,62.0),fk:i(65.54,70.32,70.50),med:i(80.2,57.0,52.2)}}
+function logi(y){const K=S.k.logi,p=S.tr.logi[2]>=.3?2:S.tr.logi[2]>0?1:0;if(!p||!K)return {p:0,empty:55.9,hub:0};
+ const e=p===2?knot0([55.9,20,20,20],y):knot0([55.9,50,47.5,45],y),h=p===2?knot0([0,30,40,60],y):knot0([0,10,13,20],y),f=Math.min(1,K);
+ return {p,empty:55.9-(55.9-e)*f,hub:h*f}}
+const traj=o=>{const a=[];for(let y=2026;y<=2045;y++)a.push(model(y,o));return a};
+const REF={1:{2030:453*.97,2035:538*.913,2045:759*.784},2:{2030:426.5,2035:454.3,2045:500.2}};
+const TGT={2030:[5,10],2035:[15,20],2045:[30,30]};
+
+// ---------- geometri ----------
+const PX=p=>[(p[0]-116.70)*111.3,(-0.975-p[1])*110.6];
+let xs=[],ys=[];for(const r of Object.values(GEO.kec))for(const ring of r)for(const p of ring){const q=PX(p);xs.push(q[0]);ys.push(q[1])}
+const BB={x0:Math.min(...xs)-1.2,x1:Math.max(...xs)+1.2,y0:Math.min(...ys)-1.2,y1:Math.max(...ys)+2.2};
+BB.cx=(BB.x0+BB.x1)/2;BB.cy=(BB.y0+BB.y1)/2;BB.w=BB.x1-BB.x0;BB.h=BB.y1-BB.y0;
+function inside(pt,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+const kecOf=p=>{for(const [n,r] of Object.entries(GEO.kec))if(r.some(g=>inside(p,g)))return n;return null};
+const kmToLL=(x,y)=>[x/111.3+116.70,-0.975-y/110.6];
+
+// ---------- graf jalan ----------
+const NODE=RD.n,ED=RD.e.map(([a,b,m])=>{const pts=[NODE[a],...m,NODE[b]];let L=0;const cum=[0];for(let i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);cum.push(L)}return {a,b,pts,cum,L,load:0}});
+const ADJ=NODE.map(()=>[]);ED.forEach((e,i)=>{ADJ[e.a].push([i,e.b]);ADJ[e.b].push([i,e.a])});
+const near=q=>{let b=0,d=1e9;NODE.forEach((n,i)=>{const z=(n[0]-q[0])**2+(n[1]-q[1])**2;if(z<d){d=z;b=i}});return b};
+function dijkstra(src){const n=NODE.length,dist=new Float64Array(n).fill(1e9),pe=new Int32Array(n).fill(-1),done=new Uint8Array(n);dist[src]=0;
+ for(;;){let u=-1,best=1e9;for(let i=0;i<n;i++)if(!done[i]&&dist[i]<best){best=dist[i];u=i}if(u<0)break;done[u]=1;for(const [e,v] of ADJ[u]){const nd=best+ED[e].L;if(nd<dist[v]){dist[v]=nd;pe[v]=e}}}return {dist,pe,src}}
+const TREES={};const tree=n=>TREES[n]||(TREES[n]=dijkstra(n));
+// jalur dari u ke akar pohon: daftar [edge, arah]
+function route(u,root){const t=tree(root),seq=[];let c=u,g=0;while(c!==root&&t.pe[c]>=0&&g++<2000){const e=t.pe[c],E=ED[e];const fwd=E.a===c;seq.push([e,fwd]);c=fwd?E.b:E.a}return seq}
+function pathOf(seq){let L=0;return seq.map(([e,f])=>{const r={e,f,o:L};L+=ED[e].L;return r})}
+const ptOn=(e,f,d)=>{const E=ED[e];d=f?d:E.L-d;d=Math.max(0,Math.min(E.L,d));let i=1;while(i<E.cum.length-1&&E.cum[i]<d)i++;const t=(d-E.cum[i-1])/((E.cum[i]-E.cum[i-1])||1),a=E.pts[i-1],b=E.pts[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+// titik asal-tujuan
+const ANC=[];
+for(const [n,p] of Object.entries(GEO.kel))ANC.push({p,w:3,k:kecOf(p),n});
+for(const p of Object.values(GEO.stasiun))ANC.push({p,w:1,k:kecOf(p)});
+{const tot={};for(const a of ANC)if(a.k)tot[a.k]=(tot[a.k]||0)+a.w;for(const a of ANC){const k=KEC.find(z=>z.n===a.k);a.W=k?k.pop*a.w/tot[a.k]:0;a.q=PX(a.p);a.node=near(a.q);a.nb=NODE.map((n,i)=>[i,Math.hypot(n[0]-a.q[0],n[1]-a.q[1])]).filter(z=>z[1]<2.2).map(z=>z[0]);if(!a.nb.length)a.nb=[a.node]}}
+const ANW=ANC.reduce((s,a)=>s+a.W,0);
+const pickA=()=>{let r=Math.random()*ANW;for(const a of ANC){r-=a.W;if(r<=0)return a}return ANC[0]};
+const HUB=[{n:'Simpul Kariangau',q:PX(GEO.kel['Kariangau'])},{n:'Simpul Karang Joang',q:PX(GEO.kel['Karang Joang'])}];HUB.forEach(h=>h.node=near(h.q));
+const CORE=PX(GEO.ppk),COREN=near(CORE);
+const CORENB=NODE.map((n,i)=>[i,Math.hypot(n[0]-CORE[0],n[1]-CORE[1])]).filter(z=>z[1]<3).map(z=>z[0]);
+// gerbang: simpul ujung jalan paling jauh dari pusat
+const GATES=NODE.map((n,i)=>[i,ADJ[i].length,Math.hypot(n[0]-CORE[0],n[1]-CORE[1])]).filter(z=>z[1]===1&&z[2]>14).sort((a,b)=>b[2]-a[2]).slice(0,4).map(z=>z[0]);
+// koridor angkutan umum dipetakan ke graf
+function snapRoute(line){const q=line.map(PX);let L=0,keys=[near(q[0])];for(let i=1;i<q.length;i++){L+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);if(L>1.2||i===q.length-1){const n=near(q[i]);if(n!==keys[keys.length-1])keys.push(n);L=0}}
+ let seq=[];for(let i=1;i<keys.length;i++)seq=seq.concat(route(keys[i-1],keys[i]));const p=pathOf(seq);return {p,L:p.length?p[p.length-1].o+ED[p[p.length-1].e].L:0}}
+const ROUTES={base:[],sk2:[]};
+for(const k of ['A','C','D'])for(const l of GEO.koridor[k]){const r=snapRoute(l);r.k=k;if(r.L>1)ROUTES.base.push(r)}
+for(const k of ['trunk','feeder'])for(const l of GEO.koridor[k]){const r=snapRoute(l);r.k=k;if(r.L>1)ROUTES.sk2.push(r)}
+const onPath=(p,d)=>{let i=0;while(i<p.length-1&&p[i+1].o<=d)i++;const s=p[i];return {pt:ptOn(s.e,s.f,d-s.o),e:s.e}};
+const pLen=p=>p.length?p[p.length-1].o+ED[p[p.length-1].e].L:0;
+const sk2Vis=y=>S.tr.shift[2]>0?Math.min(1,Math.max(0,(y-2027)/2))*Math.min(1,S.k.shift*1.5):0;
+const activeRoutes=()=>sk2Vis(S.y)>.05?[...ROUTES.base,...ROUTES.sk2]:ROUTES.base;
+
+// ---------- agen ----------
+const AG=[],N=700,BUS=[],TRK=[];
+const MODES=[['mtr','Sepeda motor'],['mbl','Mobil'],['pt','Penumpang angkutan umum'],['walk','Jalan kaki dan sepeda']];
+const COL={};{const cs=getComputedStyle(document.documentElement);for(const k of ['pt','mtr','mbl','walk','trk'])COL[k]=cs.getPropertyValue('--'+k).trim()}
+let M=model(2026);
+function spawn(a){
+ const u=Math.random()*100,m=M,mode=u<m.mtr?'mtr':u<m.mtr+m.mbl?'mbl':u<m.mtr+m.mbl+m.pt?'pt':'walk',o=pickA();a.mode=mode;
+ if(mode==='pt'){const rs=activeRoutes(),r=rs[Math.floor(Math.random()*rs.length)];a.p=r.p;a.L=r.L;const len=Math.min(r.L,2+Math.random()*9);a.d=Math.random()*(r.L-len);a.end=a.d+len;return}
+ const s=o.nb[Math.floor(Math.random()*o.nb.length)];
+ if(mode==='walk'){let c=s,seq=[],L=0,prev=-1;while(L<1.2){const opts=ADJ[c].filter(z=>z[0]!==prev);const z=(opts.length?opts:ADJ[c])[Math.floor(Math.random()*(opts.length||ADJ[c].length))];if(!z)break;const fwd=ED[z[0]].a===c;seq.push([z[0],fwd]);L+=ED[z[0]].L;prev=z[0];c=z[1]}a.p=pathOf(seq);a.d=Math.random()*Math.min(.6,L*.3);a.end=Math.min(L,a.d+.4+Math.random()*1.1);a.L=L;return}
+ const Lg=7*(1-2.5*m.a);let best=null;for(let i=0;i<6;i++){const c=pickA(),d=Math.hypot(c.q[0]-o.q[0],c.q[1]-o.q[1]),sc=Math.random()*Math.exp(-d/Math.max(2,Lg));if(!best||sc>best.s)best={c,s:sc}}
+ a.p=pathOf(route(s,best.c.node));a.L=pLen(a.p);a.d=0;a.end=a.L;if(a.L<.3){a.mode='walk';spawn(a)}
+}
+for(let i=0;i<N;i++){const a={};spawn(a);a.d=Math.random()*a.end;AG.push(a)}
+function syncBus(){const rs=activeRoutes(),want=M.fleet;while(BUS.length<want){const r=rs[BUS.length%rs.length];BUS.push({r,d:Math.random()*r.L,dir:Math.random()<.5?1:-1})}BUS.length=want;BUS.forEach((b,i)=>{if(!rs.includes(b.r)){b.r=rs[i%rs.length];b.d=Math.random()*b.r.L}})}
+function spawnT(t){const L=logi(S.y),g=GATES[Math.floor(Math.random()*GATES.length)],dest=CORENB[Math.floor(Math.random()*CORENB.length)];
+ const viaHub=Math.random()*100<L.hub*(L.p===2?1.4:1),h=HUB[NODE[g][1]<CORE[1]-12?0:1];
+ t.legs=viaHub?[pathOf(route(g,h.node)),pathOf(route(h.node,dest))]:[pathOf(route(g,dest))];
+ t.leg=0;t.d=0;t.empty=Math.random()*100<L.empty;t.small=false}
+for(let i=0;i<34;i++){const t={};spawnT(t);TRK.push(t)}
+
+// ---------- tekstur atas ----------
+const TEX=document.createElement('canvas'),TS=1500/BB.w;TEX.width=1500;TEX.height=Math.round(BB.h*TS);
+function polyKm(c,rings){c.beginPath();for(const ring of rings){ring.forEach((p,i)=>{const q=PX(p);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath()}}
+function drawTex(){const c=TEX.getContext('2d');c.setTransform(TS,0,0,TS,-BB.x0*TS,-BB.y0*TS);
+ const g=c.createLinearGradient(BB.x0,BB.y0,BB.x1,BB.y1);g.addColorStop(0,'#1d6f86');g.addColorStop(1,'#0f4f6a');c.fillStyle=g;c.fillRect(BB.x0,BB.y0,BB.w,BB.h);
+ // gelombang pesisir
+ c.save();c.lineJoin='round';for(const [w,a] of [[1.6,.10],[.9,.16],[.4,.25]]){for(const r of Object.values(GEO.kec)){polyKm(c,r);c.strokeStyle=`rgba(160,235,240,${a})`;c.lineWidth=w;c.stroke()}}c.restore();
+ for(const r of Object.values(GEO.kec)){polyKm(c,r);c.fillStyle='#6f7f55';c.fill()}
+ // tekstur tanah halus
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;c.save();for(const r of Object.values(GEO.kec)){polyKm(c,r);c.clip()}
+ for(let i=0;i<2600;i++){const x=BB.x0+rnd()*BB.w,y=BB.y0+rnd()*BB.h;c.fillStyle=`rgba(${rnd()<.5?'40,70,40':'150,140,90'},${.05+rnd()*.1})`;c.beginPath();c.arc(x,y,.2+rnd()*.7,0,7);c.fill()}c.restore();
+ c.globalAlpha=.85;for(const [k,col] of [['hutan_lindung','#3e6b3d'],['mangrove','#2f6e5f']])for(const gg of GEO[k]){polyKm(c,[gg]);c.fillStyle=col;c.fill()}c.globalAlpha=1;
+ // kawasan terbangun: lingkaran di titik kelurahan
+ for(const a of ANC){if(!a.n)continue;const gr=c.createRadialGradient(a.q[0],a.q[1],0,a.q[0],a.q[1],1.8);gr.addColorStop(0,'rgba(196,178,150,.55)');gr.addColorStop(1,'rgba(196,178,150,0)');c.fillStyle=gr;c.beginPath();c.arc(a.q[0],a.q[1],1.8,0,7);c.fill()}
+ for(const r of Object.values(GEO.kec)){polyKm(c,r);c.strokeStyle='rgba(255,255,240,.35)';c.lineWidth=.07;c.setLineDash([.25,.18]);c.stroke()}c.setLineDash([]);
+}
+drawTex();
+// sampel tepi balok: laut atau darat
+const EDGE=[[BB.x0,BB.y0,BB.x1,BB.y0,0,-1],[BB.x1,BB.y0,BB.x1,BB.y1,1,0],[BB.x1,BB.y1,BB.x0,BB.y1,0,1],[BB.x0,BB.y1,BB.x0,BB.y0,-1,0]].map(([ax,ay,bx,by,nx,ny])=>{const m=[];for(let i=0;i<=120;i++){const t=i/120,x=ax+(bx-ax)*t,y=ay+(by-ay)*t,ii=t<1?(x+(nx?-nx*.9:0)):x;m.push(!!kecOf(kmToLL(x-nx*1.4,y-ny*1.4)))}return {ax,ay,bx,by,nx,ny,m}});
+
+// ---------- kamera ----------
+const cv=$('cv'),cx=cv.getContext('2d');
+const CAM={th:-.5,ph:.66,z:1,cx:BB.cx,cy:BB.cy,tt:null};
+let W=0,H=0,DPR=1,SZ=1,OFF=0;
+const DEP=3.2;
+function fit(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR}
+function camS(){const c=Math.abs(Math.cos(CAM.th)),s=Math.abs(Math.sin(CAM.th)),sp=Math.sin(CAM.ph);const wu=BB.w*c+BB.h*s,hv=(BB.w*s+BB.h*c)*sp+DEP*Math.cos(CAM.ph);const base=Math.min(W*.92/wu,(H-170)/hv);SZ=base*CAM.z;OFF=H*.04+20}
+function P3(x,y,z){const dx=x-CAM.cx,dy=y-CAM.cy,c=Math.cos(CAM.th),s=Math.sin(CAM.th),u=dx*c-dy*s,v=dx*s+dy*c;return [W/2+SZ*u,H/2+OFF+SZ*(v*Math.sin(CAM.ph)-z*Math.cos(CAM.ph))]}
+function topT(){const c=Math.cos(CAM.th),s=Math.sin(CAM.th),sp=Math.sin(CAM.ph),a=SZ*c,b=SZ*sp*s,cc=-SZ*s,d=SZ*sp*c;return [a,b,cc,d,W/2-a*CAM.cx-cc*CAM.cy,H/2+OFF-b*CAM.cx-d*CAM.cy]}
+function unproj(X,Y){const u=(X-W/2)/SZ,v=(Y-H/2-OFF)/(SZ*Math.sin(CAM.ph)),c=Math.cos(CAM.th),s=Math.sin(CAM.th);return [CAM.cx+u*c+v*s,CAM.cy-u*s+v*c]}
+
+// ---------- lapisan dan pilihan ----------
+const LAY={jam:true,kor:true,kol:false,akses:false,log:true,nama:true};
+let sel=null;
+const STRATA=[[0,.28,null],[.28,.9,'#7b5a3c'],[.9,1.5,'#9a4b3c'],[1.5,2.2,'#5c3b3a'],[2.2,2.7,'#7a4e5e'],[2.7,3.2,'#3b3040']];
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);return `rgb(${Math.round((n>>16&255)*f)},${Math.round((n>>8&255)*f)},${Math.round((n&255)*f)})`};
+const JC=['#8fa3a8','#e8d7a0','#f2a95a','#f0703e','#ff3b3b'];
+function draw(dt){
+ const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);camS();
+ // bayangan
+ {const a=P3(BB.x0,BB.y1,-DEP),b=P3(BB.x1,BB.y1,-DEP),d=P3(BB.x0,BB.y0,-DEP),e=P3(BB.x1,BB.y0,-DEP);c.fillStyle='rgba(0,0,0,.45)';c.filter='none';c.beginPath();const pts=[a,b,e,d];pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]+14):c.moveTo(p[0],p[1]+14));c.closePath();c.fill()}
+ // sisi balok
+ const sn=Math.sin(CAM.th),cs=Math.cos(CAM.th);
+ for(const E of EDGE){const vis=E.nx*sn+E.ny*cs;if(vis<=0)continue;const lit=.55+.45*Math.max(0,E.nx*.6+E.ny*.3+.4);
+  for(const [z0,z1,col] of STRATA){if(!col)continue;const p=[P3(E.ax,E.ay,-z0),P3(E.bx,E.by,-z0),P3(E.bx,E.by,-z1),P3(E.ax,E.ay,-z1)];c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=shade(col,lit);c.fill()}
+  // lapisan atas: air di laut, tanah di darat
+  const n=E.m.length-1;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,x0=E.ax+(E.bx-E.ax)*t0,y0=E.ay+(E.by-E.ay)*t0,x1=E.ax+(E.bx-E.ax)*t1,y1=E.ay+(E.by-E.ay)*t1;const p=[P3(x0,y0,0),P3(x1,y1,0),P3(x1,y1,-.28),P3(x0,y0,-.28)];c.beginPath();p.forEach((q,j)=>j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=E.m[i]?shade('#6b5a3a',lit):shade('#2fc6dc',lit*1.1);c.fill()}
+ }
+ // permukaan atas
+ const T=topT();c.setTransform(T[0]*DPR,T[1]*DPR,T[2]*DPR,T[3]*DPR,T[4]*DPR,T[5]*DPR);
+ c.drawImage(TEX,BB.x0,BB.y0,BB.w,BB.h);
+ const px=1/SZ;
+ if(LAY.akses){c.fillStyle='rgba(79,224,208,.13)';for(const r of activeRoutes())for(let d=0;d<r.L;d+=.8){const q=onPath(r.p,d).pt;c.beginPath();c.arc(q[0],q[1],.5,0,7);c.fill()}}
+ // jalan dengan warna beban
+ for(const e of ED)e.load=0;for(const a of AG)if(a.e!=null&&a.mode!=='walk'&&a.mode!=='pt')ED[a.e].load++;for(const t of TRK)if(t.e!=null)ED[t.e].load+=2;
+ c.lineCap='round';c.lineJoin='round';
+ for(const e of ED){const dens=e.load/Math.max(.4,e.L);const lv=LAY.jam?Math.max(0,Math.min(4,Math.round((M.vc-.45)*3+dens*.9*M.vc))):0;c.beginPath();e.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle='rgba(20,22,24,.55)';c.lineWidth=Math.max(.11,3.2*px);c.stroke();c.strokeStyle=JC[lv];c.lineWidth=Math.max(.06,1.8*px);c.stroke()}
+ if(LAY.kor){const v2=sk2Vis(S.y);for(const r of ROUTES.base)strokeRoute(c,r,'rgba(79,224,208,.8)',Math.max(.05,1.4*px),[.3,.25]);if(v2>0)for(const r of ROUTES.sk2)strokeRoute(c,r,`rgba(79,224,208,${.95*v2})`,Math.max(.09,(r.k==='trunk'?3.4:2.4)*px))}
+ if(sel){c.save();polyKm(c,GEO.kec[sel]);c.fillStyle='rgba(243,234,216,.14)';c.fill();c.strokeStyle='#f3ead8';c.lineWidth=2.2*px;c.stroke();c.restore()}
+ c.setTransform(DPR,0,0,DPR,0,0);
+ // agen
+ const sp={mtr:M.vp*1.05,mbl:M.vp,walk:4.5,pt:M.vbus},K=.075*dt,R0=Math.max(1.7,Math.min(3.6,SZ*.09));
+ for(const a of AG){a.d+=sp[a.mode]*K;if(a.d>=a.end||!a.p.length){spawn(a);a.e=null;continue}const o=onPath(a.p,a.d);a.e=o.e;const q=P3(o.pt[0],o.pt[1],.05);c.fillStyle=COL[a.mode];c.beginPath();c.arc(q[0],q[1],a.mode==='walk'?R0*.75:R0,0,7);c.fill()}
+ for(const b of BUS){b.d+=b.dir*M.vbus*K;if(b.d<0){b.d=0;b.dir=1}if(b.d>b.r.L){b.d=b.r.L;b.dir=-1}const o=onPath(b.r.p,b.d),q=P3(o.pt[0],o.pt[1],.12);c.fillStyle='#08221f';c.beginPath();c.arc(q[0],q[1],R0*2.5,0,7);c.fill();c.fillStyle=COL.pt;c.beginPath();c.arc(q[0],q[1],R0*1.9,0,7);c.fill()}
+ const L=logi(S.y);
+ for(const t of TRK){const p=t.legs[t.leg];t.d+=(t.small?.95:.8)*M.vp*K;if(!p||t.d>=pLen(p)){t.leg++;t.d=0;if(t.leg>=t.legs.length){spawnT(t);continue}t.small=true;t.empty=Math.random()*100<L.empty;continue}const o=onPath(p,t.d);t.e=o.e;const q=P3(o.pt[0],o.pt[1],.1),s=t.small?R0*1.2:R0*2;c.strokeStyle=COL.trk;c.fillStyle=COL.trk;c.lineWidth=1.6;c.beginPath();c.rect(q[0]-s,q[1]-s*.7,s*2,s*1.4);t.empty?c.stroke():c.fill()}
+ // kolom emisi per kecamatan (proksi)
+ if(LAY.kol){const cols=Object.entries(GEO.kecLabel).map(([n,p])=>{const k=KEC.find(z=>z.n===n),q=PX(p);return {n,q,h:M.em*k.co2/CT/14,v:M.em*k.co2/CT}}).sort((a,b)=>P3(a.q[0],a.q[1],0)[1]-P3(b.q[0],b.q[1],0)[1]);
+  for(const o of cols){const b=P3(o.q[0],o.q[1],0),t=P3(o.q[0],o.q[1],o.h),w=Math.max(6,SZ*.55),ry=w*.45*Math.sin(CAM.ph);const g=c.createLinearGradient(b[0]-w,0,b[0]+w,0);g.addColorStop(0,'#b8452f');g.addColorStop(1,'#ff9a6a');c.fillStyle=g;c.beginPath();c.ellipse(b[0],b[1],w,ry,0,0,Math.PI);c.lineTo(t[0]-w,t[1]);c.ellipse(t[0],t[1],w,ry,0,Math.PI,0,true);c.closePath();c.fill();c.fillStyle='#ffc2a0';c.beginPath();c.ellipse(t[0],t[1],w,ry,0,0,7);c.fill();c.fillStyle='#fff';c.font='700 12px "Plus Jakarta Sans",sans-serif';c.textAlign='center';c.fillText(nf(o.v,0)+' rb t',t[0],t[1]-ry-5);c.textAlign='start'}}
+ // label
+ if(LAY.nama){c.font='600 12px "Plus Jakarta Sans",sans-serif';c.textAlign='center';for(const [n,p] of Object.entries(GEO.kecLabel)){const q=PX(p),s=P3(q[0],q[1],.3);c.fillStyle='rgba(0,0,0,.55)';c.fillText(n.replace('Balikpapan ','').toUpperCase(),s[0]+1,s[1]+1);c.fillStyle='rgba(255,255,245,.9)';c.fillText(n.replace('Balikpapan ','').toUpperCase(),s[0],s[1])}
+  const k=P3(CORE[0],CORE[1],.3);c.fillStyle='#fff';c.beginPath();c.arc(k[0],k[1],4,0,7);c.fill();c.fillText('Klandasan',k[0],k[1]-9);c.textAlign='start'}
+ if(LAY.log&&L.hub>1){c.font='600 12px "Plus Jakarta Sans",sans-serif';for(const h of HUB){const q=P3(h.q[0],h.q[1],.2);c.fillStyle=COL.trk;c.fillRect(q[0]-6,q[1]-6,12,12);c.fillStyle='#fff';c.fillText(h.n,q[0]+9,q[1]+4)}}
+}
+function strokeRoute(c,r,col,w,dash){c.beginPath();let first=true;for(const s of r.p){const E=ED[s.e],pts=s.f?E.pts:[...E.pts].reverse();for(const p of pts){first?c.moveTo(p[0],p[1]):c.lineTo(p[0],p[1]);first=false}}c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([])}
+
+// ---------- waktu ----------
+const RATES=[.25,.5,1,2,4,8];
+let last=performance.now(),frame=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(S.play){S.y=Math.min(2045,S.y+dt*S.rate/3);if(S.y>=2045){S.play=false;playUI()}}
+ if(CAM.tt){const t=CAM.tt;let dn=true;for(const k of ['th','ph','z','cx','cy']){const d=t[k]-CAM[k];CAM[k]+=d*Math.min(1,dt*5);if(Math.abs(d)>1e-3)dn=false}if(dn)CAM.tt=null}
+ if(auto&&!drag)CAM.th+=dt*.12;
+ M=model(S.y);if(frame%10===0){readout();if(frame%30===0){syncBus();panels()}}frame++;
+ draw(dt);requestAnimationFrame(loop)}
+const rateTxt=()=>{const s=3/S.rate;return '1 tahun per '+(s<1?nf(s,2).replace(/0$/,''):nf(s,s%1?1:0))+' detik'};
+function readout(){$('yr').textContent=Math.floor(S.y);
+ $('st').innerHTML=`<b>${nf(M.em,0)} ribu t</b> CO₂ per tahun<br><b>${nf(M.pct,1)}%</b> di bawah BAU<br>angkutan umum <b>${nf(M.pt,1)}%</b> perjalanan<br><b>${nf(M.vkm,1)} juta</b> kendaraan-km per hari<br>kecepatan jam puncak <b>${nf(M.vp,0)} km/jam</b><br>armada bus <b>${M.fleet}</b> · ${S.sc>=0?'SK-'+S.sc:'kustom'}`}
+function playUI(){const b=$('t-play');b.textContent=S.play?'❚❚':'▶';b.setAttribute('aria-label',S.play?'Jeda':'Jalankan')}
+function rateUI(){$('t-rate').textContent=(S.rate<1?(S.rate===.25?'¼':'½'):S.rate)+'×';$('rate').textContent=rateTxt()}
+$('t-reset').onclick=()=>{S.y=2026;S.play=true;playUI();refresh()};
+$('t-slow').onclick=()=>{S.rate=RATES[Math.max(0,RATES.indexOf(S.rate)-1)];rateUI()};
+$('t-fast').onclick=()=>{S.rate=RATES[Math.min(RATES.length-1,RATES.indexOf(S.rate)+1)];rateUI()};
+$('t-rate').onclick=()=>{S.rate=1;rateUI()};
+$('t-play').onclick=()=>{if(S.y>=2045)S.y=2026;S.play=!S.play;playUI()};
+$('t-step').onclick=()=>{S.play=false;S.y=Math.min(2045,Math.floor(S.y+1e-6)+1);playUI();refresh()};
+
+// ---------- menu ----------
+let tab='sk',lvSel=null,auto=false;
+const TABS=[['sk','Skenario'],['tuas','Tuas'],['lap','Lapisan'],['tamp','Tampilan'],['tmp','Tempat'],['data','Data']];
+const PLACES=[['Seluruh kota',null],['Klandasan',CORE,2.6],['Balikpapan Utara',PX(GEO.kecLabel['Balikpapan Utara']),1.9],['Balikpapan Timur',PX(GEO.kecLabel['Balikpapan Timur']),1.9],['Karang Joang',PX(GEO.kel['Karang Joang']),2.3],['Kariangau',PX(GEO.kel['Kariangau']),2.3],['Sepinggan',PX(GEO.kel['Sepinggan']),2.6]];
+const VIEWS=[['Miring',-.5,.66],['Dari atas',0,1.5],['Rendah',-.7,.36],['Dari laut',2.6,.6]];
+const DATA=[['Emisi','d-emisi'],['Pangsa moda','d-moda'],['KPI','d-kpi'],['Ketidakpastian','d-mc'],['Kecamatan','d-kec'],['Cara kerja','d-cara']];
+function r1(){let h='';
+ if(tab==='sk')h=[0,1,2].map(s=>`<button data-a="sc" data-v="${s}" aria-pressed="${S.sc===s}">${['SK-0 BAU','SK-1 Compact','SK-2 Transit-Led'][s]}</button>`).join('')+`<button data-a="nat" aria-pressed="${S.nat}">Kendaraan listrik setara</button>`+[['0.03','IKN 3,0%'],['0.035','IKN 3,5%'],['0.042','IKN 4,2%']].map(([v,n])=>`<button data-a="g" data-v="${v}" aria-pressed="${S.g===+v}">${n}</button>`).join('');
+ if(tab==='tuas')h=LV.map(l=>`<button data-a="lv" data-v="${l.id}" aria-pressed="${lvSel===l.id}">${l.s} ${nf(S.k[l.id]*100,0)}%</button>`).join('');
+ if(tab==='lap')h=[['jam','Kemacetan'],['kor','Koridor bus'],['akses','Akses 500 m'],['kol','Kolom emisi'],['log','Simpul logistik'],['nama','Nama tempat']].map(([k,n])=>`<button data-a="lay" data-v="${k}" aria-pressed="${LAY[k]}">${n}</button>`).join('');
+ if(tab==='tamp')h=VIEWS.map(([n],i)=>`<button data-a="view" data-v="${i}">${n}</button>`).join('')+`<button data-a="rot" data-v="-1">↺ Putar</button><button data-a="rot" data-v="1">↻ Putar</button><button data-a="auto" aria-pressed="${auto}">Putar otomatis</button>`;
+ if(tab==='tmp')h=PLACES.map(([n],i)=>`<button data-a="place" data-v="${i}">${n}</button>`).join('');
+ if(tab==='data')h=DATA.map(([n,id])=>`<button data-a="data" data-v="${id}">${n}</button>`).join('');
+ $('r1').innerHTML=h;
+ $('r2').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-t="${k}" aria-pressed="${tab===k}">${n}</button>`).join('');
+ const pop=$('pop');if(tab==='tuas'&&lvSel){const l=LV.find(z=>z.id===lvSel);pop.classList.add('on');$('pn').textContent=l.n;$('pd').textContent=l.d;$('pv').value=Math.round(S.k[l.id]*100);popOut()}else pop.classList.remove('on')}
+function popOut(){const l=LV.find(z=>z.id===lvSel);if(!l)return;const k=S.k[l.id];$('po').textContent=nf(k*100,0)+'% · 2045: '+(k?l.u(knot(S.tr[l.id],2045)*k,k):'tidak ada')}
+$('r2').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;if(tab==='tuas'&&!lvSel)lvSel='avoid';r1()};
+$('r1').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='sc'){preset(+v);toast(['SK-0 Business as Usual','SK-1 Compact Development','SK-2 Transit-Led Polisentris'][+v]);refresh()}
+ if(a==='nat'){S.nat=!S.nat;if(S.sc>=0)preset(S.sc);refresh()}
+ if(a==='g'){S.g=+v;refresh()}
+ if(a==='lv'){lvSel=v}
+ if(a==='lay'){LAY[v]=!LAY[v];legend()}
+ if(a==='view'){const [,th,ph]=VIEWS[+v];CAM.tt={th,ph,z:CAM.z,cx:CAM.cx,cy:CAM.cy}}
+ if(a==='rot'){CAM.tt={th:CAM.th+(+v)*Math.PI/4,ph:CAM.ph,z:CAM.z,cx:CAM.cx,cy:CAM.cy}}
+ if(a==='auto')auto=!auto;
+ if(a==='place'){const p=PLACES[+v];CAM.tt=p[1]?{th:CAM.th,ph:CAM.ph,z:p[2],cx:p[1][0],cy:p[1][1]}:{th:CAM.th,ph:CAM.ph,z:1,cx:BB.cx,cy:BB.cy}}
+ if(a==='data')openDr(v);
+ r1()};
+$('pv').oninput=e=>{const l=LV.find(z=>z.id===lvSel);S.k[l.id]=e.target.value/100;if(!(S.tr[l.id][2]>0))S.tr[l.id]=l.tr[2];S.sc=-1;popOut();refresh();const b=$('r1').querySelector(`[data-v="${l.id}"]`);if(b)b.textContent=l.s+' '+nf(S.k[l.id]*100,0)+'%'};
+$('cta').onclick=()=>{preset(2);S.y=2026;S.rate=2;S.play=true;playUI();rateUI();CAM.tt={th:-.5,ph:.66,z:1,cx:BB.cx,cy:BB.cy};LAY.kor=true;LAY.jam=true;tab='sk';r1();refresh();toast('SK-2 Transit-Led dari 2026 sampai 2045, 2×')};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+function openDr(id){const d=$('dr');d.classList.add('on');panels(true);const s=$(id);if(s)d.scrollTo({top:s.offsetTop-10,behavior:'smooth'})}
+$('dr-x').onclick=()=>$('dr').classList.remove('on');
+$('l-about').onclick=()=>openDr('d-cara');
+$('l-help').onclick=()=>toast('Seret untuk memutar, gulir atau cubit untuk memperbesar, klik kecamatan untuk rincian. Tab di bawah membuka skenario, tuas, lapisan, tampilan, tempat, dan data.');
+$('l-copy').onclick=()=>{const s=summary();$('sum').value=s;openDr('d-copy');navigator.clipboard?.writeText(s).then(()=>toast('Ringkasan disalin'),()=>toast('Salin dari kotak ringkasan'))};
+$('copy2').onclick=()=>{$('sum').select();navigator.clipboard?.writeText($('sum').value).then(()=>toast('Ringkasan disalin'),()=>toast('Pilih teks lalu salin'))};
+function summary(){const t=traj();return `Simulasi transportasi SUMP Balikpapan\nSkenario: ${S.sc>=0?'SK-'+S.sc:'kustom'}; pertumbuhan BAU ${nf(S.g*100,1)}%/tahun; kendaraan listrik setara: ${S.nat?'ya':'tidak'}\n`+LV.map(l=>`- ${l.n}: ${nf(S.k[l.id]*100,0)}%`).join('\n')+'\n'+[2030,2035,2045].map(y=>{const m=t[y-2026];return `${y}: emisi ${nf(m.em,1)} ribu t CO2 (${nf(m.pct,1)}% di bawah BAU), angkutan umum ${nf(m.pt,1)}%, ${nf(m.vkm,1)} juta kend-km/hari`}).join('\n')}
+function legend(){$('leg').innerHTML=MODES.map(([k,n])=>`<span style="--c:var(--${k})">${n}</span>`).join('')+`<span style="--c:var(--pt)">Bus (titik besar)</span><span class="q" style="--c:var(--trk)">Truk bermuatan</span><span class="h" style="--c:var(--trk)">Truk tanpa muatan</span>`+(LAY.jam?'<span class="q" style="--c:linear-gradient(90deg,#8fa3a8,#f2a95a,#ff3b3b)">Jalan: lancar → padat</span>':'')}
+
+// ---------- interaksi kamera ----------
+let drag=null;const ptrs=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,m:0,d0:null};cv.classList.add('drag');CAM.tt=null});
+cv.addEventListener('pointermove',e=>{if(!drag||!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.d0)CAM.z=Math.max(.6,Math.min(5,CAM.z*d/drag.d0));drag.d0=d;drag.m=99;return}
+ const dx=e.clientX-p[0],dy=e.clientY-p[1];drag.m+=Math.abs(dx)+Math.abs(dy);
+ if(e.shiftKey||e.buttons===2){const s=1/SZ,c=Math.cos(CAM.th),sn=Math.sin(CAM.th),v=dy/Math.sin(CAM.ph);CAM.cx-=(dx*c+v*sn)*s;CAM.cy-=(-dx*sn+v*c)*s}else{CAM.th+=dx*.006;CAM.ph=Math.max(.28,Math.min(1.55,CAM.ph+dy*.004))}});
+const up=e=>{ptrs.delete(e.pointerId);if(!drag)return;if(drag.m<6&&ptrs.size===0)pick(e);if(ptrs.size===0){drag=null;cv.classList.remove('drag')}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();CAM.tt=null;CAM.z=Math.max(.6,Math.min(5,CAM.z*Math.exp(-e.deltaY*.0012)))},{passive:false});
+const VT=KEC.reduce((s,k)=>s+k.vkm,0),CT=KEC.reduce((s,k)=>s+k.co2,0);
+function pick(e){const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,q=unproj(X,Y),n=kecOf(kmToLL(q[0],q[1])),tip=$('tip');
+ if(!n){sel=null;tip.classList.remove('on');return}sel=n;const k=KEC.find(z=>z.n===n);
+ tip.innerHTML=`<b>${n}</b><br>Penduduk 2026: ${nf(k.pop,0)} jiwa<br>Kend-km ${Math.floor(S.y)}: ±${nf(M.vkm*1000*k.vkm/VT,0)} ribu/hari<br>CO₂ ${Math.floor(S.y)}: ±${nf(M.em*k.co2/CT,1)} ribu t<br><span class="note">Proksi: porsi tahun dasar tetap, belum dari VISUM per zona.</span>`;
+ tip.style.left=Math.min(W-250,X+12)+'px';tip.style.top=Math.max(60,Math.min(H-150,Y-20))+'px';tip.classList.add('on')}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key===' '){e.preventDefault();$('t-play').click()}if(e.key==='ArrowLeft')CAM.th-=.1;if(e.key==='ArrowRight')CAM.th+=.1;if(e.key==='Escape')$('dr').classList.remove('on')});
+
+// ---------- panel data ----------
+const PIN=[];
+function panels(force){if(!force&&!$('dr').classList.contains('on'))return;bars();logiB();kpi();chart();kecT()}
+function refresh(){M=model(S.y);syncBus();readout();panels()}
+function bars(){const row=(lab,m)=>`<div><div class="bl">${lab}</div><div class="bar">${MODES.map(([k,n])=>`<i style="width:${m[k]}%;background:var(--${k})" title="${n} ${nf(m[k],1)}%">${m[k]>8?nf(m[k],1)+'%':''}</i>`).join('')}</div></div>`;
+ $('bars').innerHTML=row('Tahun dasar 2026 (HIS 2026)',model(2026))+row('Pengaturan sekarang, '+Math.floor(S.y),M);
+ $('bars-n').textContent='Sepeda motor, mobil, angkutan umum, jalan kaki dan sepeda, dari kiri. Tabel 5.34 untuk SK-2 2045: 49,3%, 3,7%, 15,8%, 31,1%. Satu titik mewakili sekitar '+nf(Math.round(766052*1.0057*2.3/N/100)*100,0)+' perjalanan per hari.'}
+function logiB(){const L=logi(S.y);$('logi').innerHTML=`<div><div class="bl">Perjalanan truk dalam kota tanpa muatan (baseline 55,9%)</div><div class="bar"><i style="width:${L.empty}%;background:var(--trk)">${nf(L.empty,1)}%</i><i style="flex:1;background:#232a32"></i></div></div><div><div class="bl">Last-mile inti kota lewat simpul atau micro-hub</div><div class="bar"><i style="width:${Math.max(L.hub,.01)}%;background:var(--trk)">${L.hub>8?nf(L.hub,0)+'%':''}</i><i style="flex:1;background:#232a32;color:var(--mute)">${L.hub<=8?nf(L.hub,0)+'%':''}</i></div></div><p class="note">Tabel 5.42. Di peta, truk berhenti di simpul tepi kota lalu berlanjut sebagai kendaraan kecil.</p>`}
+function kpi(){const t=traj(),A=acc(S.y),A30=acc(2030),A45=acc(2045);
+ const chip=y=>{const p=t[y-2026].pct,[mn,as]=TGT[y];return `<span class="chip ${p>=as?'ok':p>=mn?'mid':'no'}">${y}: ${nf(p,1)}% (min ${mn}%)</span>`};
+ const ch2=(lab,v,tg)=>`<span class="chip ${v>=tg?'ok':'no'}">${lab}: ${nf(v,1)}% / target ${tg}%</span>`;
+ $('kpi').innerHTML=`<div class="k"><span>KPI 13 Emisi di bawah BAU, ${Math.floor(S.y)}</span><span class="v">${nf(M.pct,1)}%</span><div class="chips">${[2030,2035,2045].map(chip).join('')}</div><div class="d">Hijau: target aspiratif; kuning: minimum; merah: belum (Tabel 4.37).</div></div>
+ <div class="k"><span>KPI 3 Penduduk ≤ 500 m dari halte</span><span class="v">${nf(A.r500,1)}%</span><div class="chips">${ch2('2030',A30.r500,70)}${ch2('2045',A45.r500,90)}</div><div class="d">Tabel 5.32: SK-2 43,4% (2030) dan 55,5% (2045); 92,9% bila pengumpan melayani jaringan kolektor.</div></div>
+ <div class="k"><span>Penduduk ≤ 60 menit ke pusat kota</span><span class="v">${nf(A.c60,1)}%</span><div class="d">Median waktu tempuh ${nf(A.med,1)} menit (Tabel 5.38).</div></div>
+ <div class="k"><span>Penduduk ≤ 30 menit ke faskes dengan angkutan umum</span><span class="v">${nf(A.fk,1)}%</span><div class="d">Tabel 5.35.</div></div>
+ <div class="k"><span>Armada bus angkutan umum</span><span class="v">${M.fleet}</span><div class="d">SK-0 dan SK-1: Bacitra 24 bus. SK-2: ±30 / 50 / 70 bus trunk–feeder (Tabel 5.29).</div></div>
+ <div class="k"><span>V/C rata-rata jaringan</span><span class="v">${nf(M.vc,2)}</span><div class="d">Baseline 0,55; kapasitas dianggap tetap.</div></div>`}
+function chart(){const sv=$('ch'),w=sv.clientWidth||380,h=250,m={l:40,r:10,t:16,b:24},t=traj(),bau=t.map(z=>z.bau),ymax=Math.ceil(Math.max(800,...bau)/100)*100,ymin=300;
+ const X=y=>m.l+(y-2026)/19*(w-m.l-m.r),Y=v=>m.t+(1-(v-ymin)/(ymax-ymin))*(h-m.t-m.b),line=a=>a.map((v,i)=>(i?'L':'M')+X(2026+i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+ let s='';for(let v=ymin;v<=ymax;v+=100)s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262d35"/><text x="${m.l-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ for(const y of [2026,2035,2045])s+=`<text x="${X(y)}" y="${h-6}" text-anchor="${y===2045?'end':y===2026?'start':'middle'}">${y}</text>`;
+ s+=`<text x="${m.l}" y="${m.t-4}">ribu t CO₂</text><path d="${line(bau)}" fill="none" stroke="#8a9599" stroke-dasharray="5 5" stroke-width="2"/><text x="${X(2045)}" y="${Y(bau[19])-7}" text-anchor="end">BAU ${nf(bau[19],0)}</text>`;
+ const PC=['#ff9a76','#ffd79a','#c4ef7d','#b7a5ff'];PIN.forEach((p,i)=>{s+=`<path d="${line(p.t.map(z=>z.em))}" fill="none" stroke="${PC[i]}" stroke-width="1.5"/><text x="${X(2045)}" y="${Y(p.t[19].em)+(i%2?15:-6)}" text-anchor="end" style="fill:${PC[i]}">${p.n}</text>`});
+ for(const [k,col] of [[1,'#ffd79a'],[2,'#4fe0d0']])for(const [y,v] of Object.entries(REF[k]))s+=`<circle cx="${X(+y)}" cy="${Y(v)}" r="4.5" fill="${col}"><title>Laporan SK-${k} ${y}: ${nf(v,1)} ribu t</title></circle>`;
+ s+=`<path d="${line(t.map(z=>z.em))}" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="${X(S.y)}" x2="${X(S.y)}" y1="${m.t}" y2="${h-m.b}" stroke="#f2793b"/><circle cx="${X(S.y)}" cy="${Y(M.em)}" r="5" fill="#f2793b"/>`;
+ sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.innerHTML=s}
+$('pin').onclick=()=>{PIN.push({n:(S.sc>=0?'SK-'+S.sc:'Kustom')+' #'+(PIN.length+1),t:traj()});if(PIN.length>4)PIN.shift();chart()};
+function kecT(){$('kec').innerHTML=`<thead><tr><th>Kecamatan</th><th class="r">Penduduk</th><th class="r">Kend-km ${Math.floor(S.y)} (rb/hari)</th><th class="r">CO₂ (rb t)</th></tr></thead><tbody>`+KEC.map(k=>`<tr${sel===k.n?' style="background:#222a33"':''}><td>${k.n.replace('Balikpapan ','')}</td><td class="r">${nf(k.pop,0)}</td><td class="r">${nf(M.vkm*1000*k.vkm/VT,0)}</td><td class="r">${nf(M.em*k.co2/CT,1)}</td></tr>`).join('')+'</tbody>'}
+const tri=(a,c,b)=>{const u=Math.random(),f=(c-a)/(b-a);return u<f?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c))};
+$('mc').onclick=()=>{const n=2000,res=[];for(let i=0;i<n;i++){const k={};for(const l of LV)k[l.id]=S.k[l.id]*(l.g==='kota'?tri(.5,1,1.1):tri(.3,.9,1.2));res.push(model(2045,{k,g:tri(.03,.035,.042)}).pct)}
+ const ok=res.filter(v=>v>=30).length/n*100,B=25,hb=Array(B).fill(0);res.forEach(v=>hb[Math.max(0,Math.min(B-1,Math.floor(v/50*B)))]++);const mx=Math.max(...hb);res.sort((a,b)=>a-b);
+ $('mc-o').innerHTML=`<p style="font-size:19px;margin:12px 0 0"><b>${nf(ok,0)}%</b> masa depan mencapai ≥ 30% di bawah BAU pada 2045</p><p class="note">Median ${nf(res[n/2|0],1)}%, rentang 90%: ${nf(res[n*.05|0],1)}–${nf(res[n*.95|0],1)}%.</p><div class="hist">${hb.map((c,i)=>`<i class="${(i+.5)*2>=30?'ok':''}" style="height:${c/mx*100}%" title="${i*2}–${i*2+2}%: ${c}"></i>`).join('')}</div><div style="display:flex;justify-content:space-between" class="note"><span>0%</span><span>30% target</span><span>50%</span></div><p class="note">Laporan, dengan sebarannya sendiri: SK-2 mencapai target 2045 dengan peluang 80% bila paket mitigasi risiko dijalankan, 9% tanpa mitigasi.</p>`};
+
+// ---------- mulai ----------
+const hot=window.claude?.hot;
+function start(d){if(d&&d.k){Object.assign(S,{sc:d.sc,nat:d.nat,g:d.g,k:d.k,tr:d.tr})}
+ fit();const ro=new ResizeObserver(()=>{fit();chart()});ro.observe(cv);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)S.play=false;
+ legend();r1();playUI();rateUI();refresh();requestAnimationFrame(t=>{last=t;loop(t)})}
+hot?.snapshot?.(()=>({sc:S.sc,nat:S.nat,g:S.g,k:S.k,tr:S.tr}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
